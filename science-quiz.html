@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="quiz.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" 
+        rel="stylesheet" 
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" 
+        crossorigin="anonymous">
+  <title>Quiz Master</title>
+  <style>
+    body {
+      background: #f8f9fa;
+    }
+    .quiz-container {
+      max-width: 700px;
+      margin: 50px auto;
+      background: #fff;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+    }
+    .option-btn {
+      width: 100%;
+      margin: 8px 0;
+      padding: 12px;
+      font-size: 18px;
+      border-radius: 8px;
+      border: none;
+      background: #e9ecef;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .option-btn:hover {
+      background: #d6d8db;
+    }
+    .correct {
+      background-color: #28a745 !important;
+      color: white;
+    }
+    .wrong {
+      background-color: #dc3545 !important;
+      color: white;
+    }
+    .hearts {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+    .heart {
+      font-size: 28px;
+      color: red;
+      margin: 0 5px;
+    }
+  </style>
+</head>
+<body>
+  <nav style="background-color: rgb(79, 235, 188);" class="navbar navbar-expand-lg navbar-light">
+    <div class="container-fluid">
+      <!-- Logo -->
+      <a class="navbar-brand" href="quiz.html">
+        <img src="logo_quiz-removebg-preview.png" width="80">
+      </a>
+      
+      <!-- Toggler -->
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" 
+              data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" 
+              aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      
+      <!-- Left nav + right search -->
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <!-- Nav items (left, after logo) -->
+        <ul class="navbar-nav ms-5">
+          <li class="nav-item">
+            <a class="nav-link active" aria-current="page" href="quiz.html">Home</a>
+          </li>
+          <li style="padding-left: 15px;" class="nav-item">
+            <a class="nav-link" href="about.html">About</a>
+          </li>
+          <li style="padding-left: 15px;" class="nav-item">
+            <a class="nav-link" href="categories.html">Categories</a>
+          </li>
+          <li style="padding-left: 15px;" class="nav-item">
+            <a class="nav-link" href="#">Leaderboard</a>
+          </li>
+        </ul>
+
+        <!-- Search bar (push to right) -->
+        <form class="d-flex ms-auto">
+          <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search">
+          <button class="btn btn-outline-dark" type="submit">Search</button>
+        </form>
+      </div>
+    </div>
+  </nav>
+  <div style="margin-top: 100px;" class="quiz-container text-center">
+    <h2> Science Quiz</h2>
+  
+    <!-- Hearts (Lives) -->
+    <div class="hearts" id="lives">
+      ❤️ ❤️ ❤️
+    </div>
+  
+    <!-- Question -->
+    <h4 id="question">Question will appear here</h4>
+  
+    <!-- Options -->
+    <div id="options"></div>
+  
+    <!-- Next Button -->
+    <button id="nextBtn" class="btn btn-primary mt-3" onclick="nextQuestion()" disabled>Next</button>
+  
+    <!-- Result -->
+    <p id="result" class="mt-3 fw-bold"></p>
+  </div>
+  <script>
+    let category = "science";  // change this per quiz file
+    /* ===== saveScore (defined first so it's always available) ===== */
+    function saveScore(playerName, score, totalQuestions, category) {
+  let percentage = Math.round((score / totalQuestions) * 100);
+  let date = new Date().toLocaleDateString();
+
+  let scores = JSON.parse(localStorage.getItem("quizScores")) || [];
+
+  scores.push({
+    player: playerName || "Guest",
+    score: score,
+    percentage: percentage,
+    category: category,  // 👈 save category here
+    date: date
+  });
+
+  localStorage.setItem("quizScores", JSON.stringify(scores));
+
+  // After saving, redirect to leaderboard
+  window.location.href = "leaderboard.html";
+}
+
+    
+if (!localStorage.getItem("savePlayerName")) {
+    alert("⚠️ Please enter your username first!");
+    window.location.href = "quiz.html"; // redirect to main page
+  } 
+
+    
+    // ensure global (optional but safe)
+    
+    /* ===== quiz data ===== */
+    const questions = [
+    {q: "What planet is known as the Red Planet?", options: ["Earth","Mars","Jupiter","Venus"], answer: "Mars"},
+      {q: "What gas do plants absorb from the atmosphere?", options: ["Oxygen","Carbon Dioxide","Nitrogen","Hydrogen"], answer: "Carbon Dioxide"},
+      {q: "What is H2O commonly known as?", options: ["Salt","Water","Hydrogen Peroxide","Oxygen"], answer: "Water"},
+      {q: "What part of the cell contains genetic material?", options: ["Nucleus","Cytoplasm","Cell wall","Mitochondria"], answer: "Nucleus"},
+      {q: "What force pulls objects toward the Earth?", options: ["Magnetism","Gravity","Friction","Inertia"], answer: "Gravity"},
+      {q: "What is the boiling point of water?", options: ["50°C","100°C","150°C","200°C"], answer: "100°C"},
+      {q: "What is the chemical symbol for gold?", options: ["Ag","Au","Gd","Go"], answer: "Au"},
+      {q: "Which gas is essential for breathing?", options: ["Nitrogen","Oxygen","Carbon Dioxide","Helium"], answer: "Oxygen"},
+      {q: "How many planets are in our solar system?", options: ["7","8","9","10"], answer: "8"},
+      {q: "What organ pumps blood in the human body?", options: ["Brain","Heart","Lungs","Kidney"], answer: "Heart"},
+      {q: "What is the largest planet in the solar system?", options: ["Earth","Jupiter","Saturn","Mars"], answer: "Jupiter"},
+      {q: "What is the process of plants making food called?", options: ["Respiration","Photosynthesis","Digestion","Fermentation"], answer: "Photosynthesis"},
+      {q: "Which vitamin is produced in the skin when exposed to sunlight?", options: ["Vitamin A","Vitamin B","Vitamin C","Vitamin D"], answer: "Vitamin D"},
+      {q: "What is the hardest natural substance on Earth?", options: ["Gold","Diamond","Iron","Steel"], answer: "Diamond"},
+      {q: "Which blood cells help fight infection?", options: ["Red blood cells","White blood cells","Platelets","Plasma"], answer: "White blood cells"},
+      {q: "What is the nearest star to Earth?", options: ["Alpha Centauri","Sun","Sirius","Polaris"], answer: "Sun"},
+      {q: "What is the smallest unit of life?", options: ["Molecule","Cell","Tissue","Organ"], answer: "Cell"},
+      {q: "Which organ is responsible for filtering blood?", options: ["Liver","Kidney","Heart","Stomach"], answer: "Kidney"},
+      {q: "What gas do humans exhale?", options: ["Oxygen","Carbon Dioxide","Nitrogen","Helium"], answer: "Carbon Dioxide"},
+      {q: "What part of the plant conducts photosynthesis?", options: ["Roots","Leaves","Stem","Flowers"], answer: "Leaves"},
+    ];
+
+    let currentQuestion = 0;
+let lives = 3;
+let correctAnswers = 0;
+
+/* ===== rendering & logic ===== */
+function loadQuestion() {
+  if (currentQuestion >= questions.length || lives <= 0) {
+    showResults();
+    return;
+  }
+  const q = questions[currentQuestion];
+  document.getElementById("question").innerText = `${currentQuestion + 1}. ${q.q}`;
+
+  let html = "";
+  q.options.forEach(opt => {
+    html += `<button class="option-btn" onclick="checkAnswer(this, '${q.answer}')">${opt}</button>`;
+  });
+  document.getElementById("options").innerHTML = html;
+
+  document.getElementById("nextBtn").disabled = true;
+  document.getElementById("result").textContent = "";
+}
+
+function checkAnswer(btn, correct) {
+  const buttons = document.querySelectorAll(".option-btn");
+  buttons.forEach(b => b.disabled = true);
+
+  if (btn.innerText === correct) {
+    btn.classList.add("correct");
+    correctAnswers++;
+  } else {
+    btn.classList.add("wrong");
+    lives--;
+    document.getElementById("lives").innerText = "❤️ ".repeat(Math.max(0, lives));
+  }
+
+  document.getElementById("nextBtn").disabled = false;
+
+  if (lives <= 0) {
+    setTimeout(showResults, 800);
+  }
+}
+
+function nextQuestion() {
+  currentQuestion++;
+  document.getElementById("nextBtn").disabled = true;
+  loadQuestion();
+}
+
+function showResults() {
+  const percentage = Math.round((correctAnswers / questions.length) * 100);
+
+  let playerName = localStorage.getItem("playerName") || "Guest";
+  saveScore(playerName, correctAnswers, questions.length, "Science");
+
+  document.querySelector(".quiz-container").innerHTML = `
+    <h2>Quiz Over! 🎉</h2>
+    <p>You got <b>${correctAnswers}</b> out of <b>${questions.length}</b> correct.</p>
+    <p>Your score: <b>${percentage}%</b></p>
+    <a href="leaderboard.html" class="btn btn-success mt-3">View Leaderboard</a>
+  `;
+}
+
+/* start */
+loadQuestion();
+    </script>
+    
+</body>
+</html>

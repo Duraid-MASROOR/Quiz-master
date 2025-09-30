@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="quiz.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" 
+        rel="stylesheet" 
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" 
+        crossorigin="anonymous">
+  <title>Quiz Master</title>
+  <style>
+    body {
+      background: #f8f9fa;
+    }
+    .quiz-container {
+      max-width: 700px;
+      margin: 50px auto;
+      background: #fff;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+    }
+    .option-btn {
+      width: 100%;
+      margin: 8px 0;
+      padding: 12px;
+      font-size: 18px;
+      border-radius: 8px;
+      border: none;
+      background: #e9ecef;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .option-btn:hover {
+      background: #d6d8db;
+    }
+    .correct {
+      background-color: #28a745 !important;
+      color: white;
+    }
+    .wrong {
+      background-color: #dc3545 !important;
+      color: white;
+    }
+    .hearts {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+    .heart {
+      font-size: 28px;
+      color: red;
+      margin: 0 5px;
+    }
+  </style>
+</head>
+<body>
+  <nav style="background-color: rgb(79, 235, 188);" class="navbar navbar-expand-lg navbar-light">
+    <div class="container-fluid">
+      <!-- Logo -->
+      <a class="navbar-brand" href="quiz.html">
+        <img src="logo_quiz-removebg-preview.png" width="80">
+      </a>
+      
+      <!-- Toggler -->
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" 
+              data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" 
+              aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      
+      <!-- Left nav + right search -->
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <!-- Nav items (left, after logo) -->
+        <ul class="navbar-nav ms-5">
+          <li class="nav-item">
+            <a class="nav-link active" aria-current="page" href="quiz.html">Home</a>
+          </li>
+          <li style="padding-left: 15px;" class="nav-item">
+            <a class="nav-link" href="about.html">About</a>
+          </li>
+          <li style="padding-left: 15px;" class="nav-item">
+            <a class="nav-link" href="categories.html">Categories</a>
+          </li>
+          <li style="padding-left: 15px;" class="nav-item">
+            <a class="nav-link" href="#">Leaderboard</a>
+          </li>
+        </ul>
+
+        <!-- Search bar (push to right) -->
+        <form class="d-flex ms-auto">
+          <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search">
+          <button class="btn btn-outline-dark" type="submit">Search</button>
+        </form>
+      </div>
+    </div>
+  </nav>
+  <div style="margin-top: 100px;" class="quiz-container text-center">
+    <h2> History Quiz</h2>
+  
+    <!-- Hearts (Lives) -->
+    <div class="hearts" id="lives">
+      ❤️ ❤️ ❤️
+    </div>
+  
+    <!-- Question -->
+    <h4 id="question">Question will appear here</h4>
+  
+    <!-- Options -->
+    <div id="options"></div>
+  
+    <!-- Next Button -->
+    <button id="nextBtn" class="btn btn-primary mt-3" onclick="nextQuestion()" disabled>Next</button>
+  
+    <!-- Result -->
+    <p id="result" class="mt-3 fw-bold"></p>
+  </div>
+  <script>
+    let category = "science";  // change this per quiz file
+    /* ===== saveScore (defined first so it's always available) ===== */
+    function saveScore(playerName, score, totalQuestions, category) {
+  let percentage = Math.round((score / totalQuestions) * 100);
+  let date = new Date().toLocaleDateString();
+
+  let scores = JSON.parse(localStorage.getItem("quizScores")) || [];
+
+  scores.push({
+    player: playerName || "Guest",
+    score: score,
+    percentage: percentage,
+    category: category,  // 👈 save category here
+    date: date
+  });
+
+  localStorage.setItem("quizScores", JSON.stringify(scores));
+
+  // After saving, redirect to leaderboard
+  window.location.href = "leaderboard.html";
+}
+
+    
+
+if (!localStorage.getItem("savePlayerName")) {
+    alert("⚠️ Please enter your username first!");
+    window.location.href = "quiz.html"; // redirect to main page
+  } 
+    
+    // ensure global (optional but safe)
+    
+    /* ===== quiz data ===== */
+    const questions = [
+    {q: "Who was the first President of the United States?", options: ["Abraham Lincoln","George Washington","Thomas Jefferson","John Adams"], answer: "George Washington"},
+      {q: "In which year did World War II end?", options: ["1945","1939","1918","1950"], answer: "1945"},
+      {q: "The Great Wall of China was built to protect against which group?", options: ["Romans","Mongols","Japanese","Russians"], answer: "Mongols"},
+      {q: "Who discovered America in 1492?", options: ["Vasco da Gama","Christopher Columbus","Ferdinand Magellan","Marco Polo"], answer: "Christopher Columbus"},
+      {q: "Which empire built the Colosseum?", options: ["Greek Empire","Roman Empire","Ottoman Empire","Persian Empire"], answer: "Roman Empire"},
+      {q: "The French Revolution began in which year?", options: ["1776","1789","1804","1812"], answer: "1789"},
+      {q: "Who was the first man to step on the moon?", options: ["Buzz Aldrin","Yuri Gagarin","Neil Armstrong","Michael Collins"], answer: "Neil Armstrong"},
+      {q: "Which war was fought between the North and South regions of the USA?", options: ["American Civil War","World War I","Revolutionary War","Vietnam War"], answer: "American Civil War"},
+      {q: "Who was known as the 'Maid of Orléans'?", options: ["Cleopatra","Queen Elizabeth I","Joan of Arc","Marie Antoinette"], answer: "Joan of Arc"},
+      {q: "What was the name of the ship that sank in 1912 after hitting an iceberg?", options: ["Titanic","Britannic","Lusitania","Mayflower"], answer: "Titanic"},
+      {q: "Who was the first female Prime Minister of the UK?", options: ["Margaret Thatcher","Angela Merkel","Queen Victoria","Theresa May"], answer: "Margaret Thatcher"},
+      {q: "In which country did the Industrial Revolution begin?", options: ["Germany","USA","France","Britain"], answer: "Britain"},
+      {q: "Who was the famous king of Macedonia that created a vast empire?", options: ["Caesar","Napoleon","Alexander the Great","Cyrus the Great"], answer: "Alexander the Great"},
+      {q: "Which civilization built Machu Picchu?", options: ["Aztec","Inca","Maya","Olmec"], answer: "Inca"},
+      {q: "Who was assassinated in Sarajevo in 1914, sparking World War I?", options: ["Kaiser Wilhelm","Archduke Franz Ferdinand","Nicholas II","Winston Churchill"], answer: "Archduke Franz Ferdinand"},
+      {q: "Which wall divided East and West Berlin?", options: ["Berlin Wall","Iron Curtain","Great Wall","Cold War Wall"], answer: "Berlin Wall"},
+      {q: "Who wrote the Declaration of Independence?", options: ["Benjamin Franklin","Thomas Jefferson","George Washington","James Madison"], answer: "Thomas Jefferson"},
+      {q: "Which empire was ruled by Genghis Khan?", options: ["Roman","Mongol","Ottoman","Persian"], answer: "Mongol"},
+      {q: "Who was the British Prime Minister during most of World War II?", options: ["Winston Churchill","Neville Chamberlain","Clement Attlee","Harold Wilson"], answer: "Winston Churchill"},
+      {q: "What year did Pakistan gain independence?", options: ["1945","1946","1947","1948"], answer: "1947"},
+    ];
+
+    let currentQuestion = 0;
+let lives = 3;
+let correctAnswers = 0;
+
+/* ===== rendering & logic ===== */
+function loadQuestion() {
+  if (currentQuestion >= questions.length || lives <= 0) {
+    showResults();
+    return;
+  }
+  const q = questions[currentQuestion];
+  document.getElementById("question").innerText = `${currentQuestion + 1}. ${q.q}`;
+
+  let html = "";
+  q.options.forEach(opt => {
+    html += `<button class="option-btn" onclick="checkAnswer(this, '${q.answer}')">${opt}</button>`;
+  });
+  document.getElementById("options").innerHTML = html;
+
+  document.getElementById("nextBtn").disabled = true;
+  document.getElementById("result").textContent = "";
+}
+
+function checkAnswer(btn, correct) {
+  const buttons = document.querySelectorAll(".option-btn");
+  buttons.forEach(b => b.disabled = true);
+
+  if (btn.innerText === correct) {
+    btn.classList.add("correct");
+    correctAnswers++;
+  } else {
+    btn.classList.add("wrong");
+    lives--;
+    document.getElementById("lives").innerText = "❤️ ".repeat(Math.max(0, lives));
+  }
+
+  document.getElementById("nextBtn").disabled = false;
+
+  if (lives <= 0) {
+    setTimeout(showResults, 800);
+  }
+}
+
+function nextQuestion() {
+  currentQuestion++;
+  document.getElementById("nextBtn").disabled = true;
+  loadQuestion();
+}
+
+function showResults() {
+  const percentage = Math.round((correctAnswers / questions.length) * 100);
+
+  let playerName = localStorage.getItem("playerName") || "Guest";
+  saveScore(playerName, correctAnswers, questions.length, "history");
+
+  document.querySelector(".quiz-container").innerHTML = `
+    <h2>Quiz Over! 🎉</h2>
+    <p>You got <b>${correctAnswers}</b> out of <b>${questions.length}</b> correct.</p>
+    <p>Your score: <b>${percentage}%</b></p>
+    <a href="leaderboard.html" class="btn btn-success mt-3">View Leaderboard</a>
+  `;
+}
+
+/* start */
+loadQuestion();
+    </script>
+    
+</body>
+</html>

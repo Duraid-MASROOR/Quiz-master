@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="quiz.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" 
+        rel="stylesheet" 
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" 
+        crossorigin="anonymous">
+  <title>Quiz Master</title>
+  <style>
+    body {
+      background: #f8f9fa;
+    }
+    .quiz-container {
+      max-width: 700px;
+      margin: 50px auto;
+      background: #fff;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+    }
+    .option-btn {
+      width: 100%;
+      margin: 8px 0;
+      padding: 12px;
+      font-size: 18px;
+      border-radius: 8px;
+      border: none;
+      background: #e9ecef;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .option-btn:hover {
+      background: #d6d8db;
+    }
+    .correct {
+      background-color: #28a745 !important;
+      color: white;
+    }
+    .wrong {
+      background-color: #dc3545 !important;
+      color: white;
+    }
+    .hearts {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+    .heart {
+      font-size: 28px;
+      color: red;
+      margin: 0 5px;
+    }
+  </style>
+</head>
+<body>
+  <nav style="background-color: rgb(79, 235, 188);" class="navbar navbar-expand-lg navbar-light">
+    <div class="container-fluid">
+      <!-- Logo -->
+      <a class="navbar-brand" href="quiz.html">
+        <img src="logo_quiz-removebg-preview.png" width="80">
+      </a>
+      
+      <!-- Toggler -->
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" 
+              data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" 
+              aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      
+      <!-- Left nav + right search -->
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <!-- Nav items (left, after logo) -->
+        <ul class="navbar-nav ms-5">
+          <li class="nav-item">
+            <a class="nav-link active" aria-current="page" href="quiz.html">Home</a>
+          </li>
+          <li style="padding-left: 15px;" class="nav-item">
+            <a class="nav-link" href="about.html">About</a>
+          </li>
+          <li style="padding-left: 15px;" class="nav-item">
+            <a class="nav-link" href="categories.html">Categories</a>
+          </li>
+          <li style="padding-left: 15px;" class="nav-item">
+            <a class="nav-link" href="#">Leaderboard</a>
+          </li>
+        </ul>
+
+        <!-- Search bar (push to right) -->
+        <form class="d-flex ms-auto">
+          <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search">
+          <button class="btn btn-outline-dark" type="submit">Search</button>
+        </form>
+      </div>
+    </div>
+  </nav>
+  <div style="margin-top: 100px;" class="quiz-container text-center">
+    <h2> 🏎️ Brand Quiz</h2>
+  
+    <!-- Hearts (Lives) -->
+    <div class="hearts" id="lives">
+      ❤️ ❤️ ❤️
+    </div>
+  
+    <!-- Question -->
+    <h4 id="question">Question will appear here</h4>
+  
+    <!-- Options -->
+    <div id="options"></div>
+  
+    <!-- Next Button -->
+    <button id="nextBtn" class="btn btn-primary mt-3" onclick="nextQuestion()" disabled>Next</button>
+  
+    <!-- Result -->
+    <p id="result" class="mt-3 fw-bold"></p>
+  </div>
+  <script>
+    let category = "brand";  // change this per quiz file
+    /* ===== saveScore (defined first so it's always available) ===== */
+    function saveScore(playerName, score, totalQuestions, category) {
+  let percentage = Math.round((score / totalQuestions) * 100);
+  let date = new Date().toLocaleDateString();
+
+  let scores = JSON.parse(localStorage.getItem("quizScores")) || [];
+
+  scores.push({
+    player: playerName || "Guest",
+    score: score,
+    percentage: percentage,
+    category: category,  // 👈 save category here
+    date: date
+  });
+
+  localStorage.setItem("quizScores", JSON.stringify(scores));
+
+  // After saving, redirect to leaderboard
+  window.location.href = "leaderboard.html";
+}
+
+    
+
+if (!localStorage.getItem("savePlayerName")) {
+    alert("⚠️ Please enter your username first!");
+    window.location.href = "quiz.html"; // redirect to main page
+  } 
+    
+    // ensure global (optional but safe)
+    
+    /* ===== quiz data ===== */
+    const quizData = [
+      { q: "Which company makes the iPhone?", options: ["Samsung", "Apple", "Google", "Huawei"], answer: "Apple" },
+      { q: "Nike’s famous slogan is?", options: ["I’m Lovin’ It", "Think Different", "Just Do It", "Impossible is Nothing"], answer: "Just Do It" },
+      { q: "Which company owns YouTube?", options: ["Apple", "Microsoft", "Google", "Amazon"], answer: "Google" },
+      { q: "The brand 'Adidas' originated from which country?", options: ["USA", "Germany", "UK", "France"], answer: "Germany" },
+      { q: "Which company created the PlayStation?", options: ["Sony", "Microsoft", "Nintendo", "Sega"], answer: "Sony" },
+      { q: "What is the logo of Starbucks?", options: ["Mermaid", "Eagle", "Crown", "Coffee Cup"], answer: "Mermaid" },
+      { q: "Which car brand’s logo has four rings?", options: ["BMW", "Audi", "Mercedes", "Volkswagen"], answer: "Audi" },
+      { q: "Which brand uses a crocodile as its logo?", options: ["Puma", "Lacoste", "Gucci", "Nike"], answer: "Lacoste" },
+      { q: "Which company created Windows OS?", options: ["Microsoft", "IBM", "Apple", "Dell"], answer: "Microsoft" },
+      { q: "Which fast-food chain is known for 'I’m Lovin’ It'?", options: ["Burger King", "KFC", "McDonald's", "Subway"], answer: "McDonald's" },
+      { q: "Which brand is famous for the Galaxy series of smartphones?", options: ["OnePlus", "Samsung", "Nokia", "Xiaomi"], answer: "Samsung" },
+      { q: "Which company makes the Kindle e-reader?", options: ["Apple", "Microsoft", "Amazon", "Google"], answer: "Amazon" },
+      { q: "Which brand has the slogan 'Because You're Worth It'?", options: ["L’Oréal", "Dove", "Pantene", "Nivea"], answer: "L’Oréal" },
+      { q: "Which tech company has a fruit logo?", options: ["Apple", "Blackberry", "Orange", "All of these"], answer: "All of these" },
+      { q: "Which company produces Coca-Cola?", options: ["PepsiCo", "Nestlé", "Coca-Cola Company", "Dr Pepper"], answer: "Coca-Cola Company" },
+      { q: "Which company makes Xbox?", options: ["Sony", "Microsoft", "Nintendo", "Sega"], answer: "Microsoft" },
+      { q: "Which brand is famous for luxury handbags?", options: ["Rolex", "Louis Vuitton", "Adidas", "Toyota"], answer: "Louis Vuitton" },
+      { q: "Tesla is mainly known for producing?", options: ["Phones", "Cars", "Bikes", "Planes"], answer: "Cars" },
+      { q: "Which brand is known for Big Mac burgers?", options: ["McDonald's", "KFC", "Subway", "Burger King"], answer: "McDonald's" },
+      { q: "Which sports brand has a puma in its logo?", options: ["Puma", "Nike", "Reebok", "Adidas"], answer: "Puma" }
+    ];
+    
+    let currentQuestion = 0;
+    let lives = 3;
+    let correctAnswers = 0;
+    
+    /* ===== rendering & logic ===== */
+    function loadQuestion() {
+      if (currentQuestion >= quizData.length || lives <= 0) {
+        showResults();
+        return;
+      }
+      const q = quizData[currentQuestion];
+      document.getElementById("question").innerText = `${currentQuestion + 1}. ${q.q}`;
+    
+      let html = "";
+      q.options.forEach(opt => {
+        html += `<button class="option-btn" onclick="checkAnswer(this, '${q.answer}')">${opt}</button>`;
+      });
+      document.getElementById("options").innerHTML = html;
+    
+      // reset next button state and result text
+      document.getElementById("nextBtn").disabled = true;
+      const res = document.getElementById("result");
+      if (res) res.textContent = "";
+    }
+    
+    function checkAnswer(btn, correct) {
+      const buttons = document.querySelectorAll(".option-btn");
+      buttons.forEach(b => b.disabled = true);
+    
+      if (btn.innerText === correct) {
+        btn.classList.add("correct");
+        correctAnswers++;
+      } else {
+        btn.classList.add("wrong");
+        lives--;
+        document.getElementById("lives").innerText = "❤️ ".repeat(Math.max(0, lives));
+      }
+    
+      document.getElementById("nextBtn").disabled = false;
+    
+      if (lives <= 0) {
+        // small delay so user can see the red button
+        setTimeout(showResults, 800);
+      }
+    }
+    
+    function nextQuestion() {
+      currentQuestion++;
+      document.getElementById("nextBtn").disabled = true;
+      loadQuestion();
+    }
+    
+    function showResults() {
+      const percentage = Math.round((correctAnswers / quizData.length) * 100);
+    
+      // SAVE SCORE (this is the line that must find saveScore)
+      // since saveScore is defined above, this will work
+      saveScore("Guest", correctAnswers, quizData.length);
+    
+      document.querySelector(".quiz-container").innerHTML = `
+        <h2>Quiz Over! 🎉</h2>
+        <p>You got <b>${correctAnswers}</b> out of <b>${quizData.length}</b> correct.</p>
+        <p>Your score: <b>${percentage}%</b></p>
+        <a href="leaderboard.html" class="btn btn-success mt-3">View Leaderboard</a>
+      `;
+    }
+    let currentQuestionIndex = 0;
+let score = 0;   // 👈 declare globally here
+
+    let playerName = localStorage.getItem("playerName") || "Guest";
+saveScore(playerName, score, quizData.length, "brand"); 
+
+    
+    /* start */
+    loadQuestion();
+    </script>
+    
+</body>
+</html>

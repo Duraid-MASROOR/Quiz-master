@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="quiz.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" 
+        rel="stylesheet" 
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" 
+        crossorigin="anonymous">
+  <title>Quiz Master</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f9;
+      margin: 0;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    table {
+      width: 80%;
+      margin: 20px auto;
+      border-collapse: collapse;
+      background: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    th, td {
+      padding: 12px;
+      text-align: center;
+      border-bottom: 1px solid #ddd;
+    }
+    th {
+      background: #007BFF;
+      color: white;
+    }
+    tr:nth-child(even) {
+      background: #f9f9f9;
+    }
+    .gold { color: gold; font-weight: bold; }
+    .silver { color: silver; font-weight: bold; }
+    .bronze { color: #cd7f32; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <nav style="background-color: rgb(79, 235, 188);" class="navbar navbar-expand-lg navbar-light">
+    <div class="container-fluid">
+      <!-- Logo -->
+      <a class="navbar-brand" href="quiz.html">
+        <img src="logo_quiz-removebg-preview.png" width="80">
+      </a>
+      
+      <!-- Toggler -->
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" 
+              data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" 
+              aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      
+      <!-- Left nav + right search -->
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <!-- Nav items (left, after logo) -->
+        <ul class="navbar-nav ms-5">
+          <li class="nav-item">
+            <a class="nav-link active" aria-current="page" href="quiz.html">Home</a>
+          </li>
+          <li style="padding-left: 15px;" class="nav-item">
+            <a class="nav-link" href="about.html">About</a>
+          </li>
+          <li style="padding-left: 15px;" class="nav-item">
+            <a class="nav-link" href="categories.html">Categories</a>
+          </li>
+          <li style="padding-left: 15px;" class="nav-item">
+            <a class="nav-link" href="leaderboard.html">Leaderboard</a>
+          </li>
+        </ul>
+
+        <!-- Search bar (push to right) -->
+        <form class="d-flex ms-auto">
+          <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search">
+          <button class="btn btn-outline-dark" type="submit">Search</button>
+        </form>
+      </div>
+    </div>
+  </nav>
+
+  <h1 style="margin-top: 60px;">🏆 Leaderboard</h1>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Rank</th>
+        <th>Player</th>
+        <th>Score</th>
+        <th>Percentage</th>
+        <th>Category</th> <!-- 👈 new column -->
+        <th>Date</th>
+      </tr>
+    </thead>
+    <tbody id="leaderboard"></tbody>
+  </table>
+ <center><button class="btn btn-danger my-3" onclick="clearScores()">Clear Leaderboard</button> </center>
+
+  <script>
+    // Get saved scores from localStorage
+    let scores = JSON.parse(localStorage.getItem("quizScores")) || [];
+
+    // Sort scores by highest first
+    scores.sort((a, b) => b.score - a.score);
+
+    let tableBody = document.getElementById("leaderboard");
+
+    if (scores.length === 0) {
+      tableBody.innerHTML = "<tr><td colspan='5'>No scores yet. Play a quiz!</td></tr>";
+    } else {
+      scores.forEach((entry, index) => {
+        let rankClass = "";
+        if (index === 0) rankClass = "gold";
+        else if (index === 1) rankClass = "silver";
+        else if (index === 2) rankClass = "bronze";
+
+        let row = `
+          <tr>
+            <td class="${rankClass}">${index + 1}</td>
+            <td>${entry.player}</td>
+            <td>${entry.score}/20</td>
+            <td>${entry.percentage}%</td>
+            <td>${entry.category || "N/A"}</td>
+            <td>${entry.date}</td>
+          </tr>
+        `;
+        tableBody.innerHTML += row;
+      });
+    }
+    scores.forEach((entry, index) => {
+  let rankClass = "";
+  if (index === 0) rankClass = "gold";
+  else if (index === 1) rankClass = "silver";
+  else if (index === 2) rankClass = "bronze";
+});
+
+  function clearScores() {
+    if (confirm("Are you sure you want to clear the leaderboard?")) {
+      localStorage.removeItem("quizScores"); // deletes all scores
+      location.reload(); // refresh page to update UI
+    }
+  }
+
+  </script>
+</body>
+</html>

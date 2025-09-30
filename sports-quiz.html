@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="quiz.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" 
+        rel="stylesheet" 
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" 
+        crossorigin="anonymous">
+  <title>Quiz Master</title>
+  <style>
+    body {
+      background: #f8f9fa;
+    }
+    .quiz-container {
+      max-width: 700px;
+      margin: 50px auto;
+      background: #fff;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+    }
+    .option-btn {
+      width: 100%;
+      margin: 8px 0;
+      padding: 12px;
+      font-size: 18px;
+      border-radius: 8px;
+      border: none;
+      background: #e9ecef;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .option-btn:hover {
+      background: #d6d8db;
+    }
+    .correct {
+      background-color: #28a745 !important;
+      color: white;
+    }
+    .wrong {
+      background-color: #dc3545 !important;
+      color: white;
+    }
+    .hearts {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+    .heart {
+      font-size: 28px;
+      color: red;
+      margin: 0 5px;
+    }
+  </style>
+</head>
+<body>
+  <nav style="background-color: rgb(79, 235, 188);" class="navbar navbar-expand-lg navbar-light">
+    <div class="container-fluid">
+      <!-- Logo -->
+      <a class="navbar-brand" href="quiz.html">
+        <img src="logo_quiz-removebg-preview.png" width="80">
+      </a>
+      
+      <!-- Toggler -->
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" 
+              data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" 
+              aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      
+      <!-- Left nav + right search -->
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <!-- Nav items (left, after logo) -->
+        <ul class="navbar-nav ms-5">
+          <li class="nav-item">
+            <a class="nav-link active" aria-current="page" href="quiz.html">Home</a>
+          </li>
+          <li style="padding-left: 15px;" class="nav-item">
+            <a class="nav-link" href="about.html">About</a>
+          </li>
+          <li style="padding-left: 15px;" class="nav-item">
+            <a class="nav-link" href="categories.html">Categories</a>
+          </li>
+          <li style="padding-left: 15px;" class="nav-item">
+            <a class="nav-link" href="#">Leaderboard</a>
+          </li>
+        </ul>
+
+        <!-- Search bar (push to right) -->
+        <form class="d-flex ms-auto">
+          <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search">
+          <button class="btn btn-outline-dark" type="submit">Search</button>
+        </form>
+      </div>
+    </div>
+  </nav>
+  <div style="margin-top: 100px;" class="quiz-container text-center">
+    <h2> Sports Quiz</h2>
+  
+    <!-- Hearts (Lives) -->
+    <div class="hearts" id="lives">
+      ❤️ ❤️ ❤️
+    </div>
+  
+    <!-- Question -->
+    <h4 id="question">Question will appear here</h4>
+  
+    <!-- Options -->
+    <div id="options"></div>
+  
+    <!-- Next Button -->
+    <button id="nextBtn" class="btn btn-primary mt-3" onclick="nextQuestion()" disabled>Next</button>
+  
+    <!-- Result -->
+    <p id="result" class="mt-3 fw-bold"></p>
+  </div>
+  <script>
+    let category = "science";  // change this per quiz file
+    /* ===== saveScore (defined first so it's always available) ===== */
+    function saveScore(playerName, score, totalQuestions, category) {
+  let percentage = Math.round((score / totalQuestions) * 100);
+  let date = new Date().toLocaleDateString();
+
+  let scores = JSON.parse(localStorage.getItem("quizScores")) || [];
+
+  scores.push({
+    player: playerName || "Guest",
+    score: score,
+    percentage: percentage,
+    category: category,  // 👈 save category here
+    date: date
+  });
+
+  localStorage.setItem("quizScores", JSON.stringify(scores));
+
+  // After saving, redirect to leaderboard
+  window.location.href = "leaderboard.html";
+}
+
+    
+
+if (!localStorage.getItem("savePlayerName")) {
+    alert("⚠️ Please enter your username first!");
+    window.location.href = "quiz.html"; // redirect to main page
+  } 
+    
+    // ensure global (optional but safe)
+    
+    /* ===== quiz data ===== */
+    const questions = [
+  { q: "Which country won the FIFA World Cup in 2018?", options: ["Brazil", "France", "Germany", "Argentina"], answer: "France" },
+  { q: "In tennis, what is the term for 40-40?", options: ["Match Point", "Deuce", "Ace", "Break Point"], answer: "Deuce" },
+  { q: "Who has won the most Olympic gold medals?", options: ["Usain Bolt", "Michael Phelps", "Simone Biles", "Carl Lewis"], answer: "Michael Phelps" },
+  { q: "In cricket, how many players are on the fielding team?", options: ["11", "10", "12", "9"], answer: "11" },
+  { q: "Which NBA player is known as 'King James'?", options: ["Kobe Bryant", "Michael Jordan", "LeBron James", "Stephen Curry"], answer: "LeBron James" },
+  { q: "Which country invented table tennis?", options: ["China", "England", "Japan", "Germany"], answer: "England" },
+  { q: "How long is a standard marathon?", options: ["42.2 km", "50 km", "36 km", "40 km"], answer: "42.2 km" },
+  { q: "In football, how many players are there on the field per team?", options: ["9", "10", "11", "12"], answer: "11" },
+  { q: "Who won the 2021 Formula 1 World Championship?", options: ["Lewis Hamilton", "Max Verstappen", "Sebastian Vettel", "Charles Leclerc"], answer: "Max Verstappen" },
+  { q: "Which sport uses a shuttlecock?", options: ["Tennis", "Badminton", "Squash", "Table Tennis"], answer: "Badminton" },
+  { q: "Which cricketer is known as 'The Little Master'?", options: ["Ricky Ponting", "Sachin Tendulkar", "Brian Lara", "Sunil Gavaskar"], answer: "Sachin Tendulkar" },
+  { q: "Which country hosted the 2016 Summer Olympics?", options: ["China", "Brazil", "Japan", "Russia"], answer: "Brazil" },
+  { q: "How many rings are there in the Olympic logo?", options: ["4", "5", "6", "7"], answer: "5" },
+  { q: "What is the national sport of Japan?", options: ["Baseball", "Sumo Wrestling", "Karate", "Judo"], answer: "Sumo Wrestling" },
+  { q: "Which football club has won the most UEFA Champions League titles?", options: ["AC Milan", "Barcelona", "Real Madrid", "Bayern Munich"], answer: "Real Madrid" },
+  { q: "What does NBA stand for?", options: ["National Baseball Association", "National Basketball Association", "New Boxing Association", "National Badminton Association"], answer: "National Basketball Association" },
+  { q: "In golf, what is the term for a score of one under par?", options: ["Birdie", "Eagle", "Bogey", "Albatross"], answer: "Birdie" },
+  { q: "Who is known as the fastest man alive?", options: ["Yohan Blake", "Tyson Gay", "Usain Bolt", "Justin Gatlin"], answer: "Usain Bolt" },
+  { q: "Which sport has positions called 'hooker' and 'flanker'?", options: ["Hockey", "Rugby", "Football", "Basketball"], answer: "Rugby" },
+  { q: "Which country has won the most Cricket World Cups?", options: ["India", "Australia", "England", "West Indies"], answer: "Australia" }
+];
+
+    let currentQuestion = 0;
+let lives = 3;
+let correctAnswers = 0;
+
+/* ===== rendering & logic ===== */
+function loadQuestion() {
+  if (currentQuestion >= questions.length || lives <= 0) {
+    showResults();
+    return;
+  }
+  const q = questions[currentQuestion];
+  document.getElementById("question").innerText = `${currentQuestion + 1}. ${q.q}`;
+
+  let html = "";
+  q.options.forEach(opt => {
+    html += `<button class="option-btn" onclick="checkAnswer(this, '${q.answer}')">${opt}</button>`;
+  });
+  document.getElementById("options").innerHTML = html;
+
+  document.getElementById("nextBtn").disabled = true;
+  document.getElementById("result").textContent = "";
+}
+
+function checkAnswer(btn, correct) {
+  const buttons = document.querySelectorAll(".option-btn");
+  buttons.forEach(b => b.disabled = true);
+
+  if (btn.innerText === correct) {
+    btn.classList.add("correct");
+    correctAnswers++;
+  } else {
+    btn.classList.add("wrong");
+    lives--;
+    document.getElementById("lives").innerText = "❤️ ".repeat(Math.max(0, lives));
+  }
+
+  document.getElementById("nextBtn").disabled = false;
+
+  if (lives <= 0) {
+    setTimeout(showResults, 800);
+  }
+}
+
+function nextQuestion() {
+  currentQuestion++;
+  document.getElementById("nextBtn").disabled = true;
+  loadQuestion();
+}
+
+function showResults() {
+  const percentage = Math.round((correctAnswers / questions.length) * 100);
+
+  let playerName = localStorage.getItem("playerName") || "Guest";
+  saveScore(playerName, correctAnswers, questions.length, "sports");
+
+  document.querySelector(".quiz-container").innerHTML = `
+    <h2>Quiz Over! 🎉</h2>
+    <p>You got <b>${correctAnswers}</b> out of <b>${questions.length}</b> correct.</p>
+    <p>Your score: <b>${percentage}%</b></p>
+    <a href="leaderboard.html" class="btn btn-success mt-3">View Leaderboard</a>
+  `;
+}
+
+/* start */
+loadQuestion();
+    </script>
+    
+</body>
+</html>
